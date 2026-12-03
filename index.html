@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mezeli Çiğköfte - Dijital Menü</title>
+    <style>
+        :root {
+            --primary: #2e7d32; /* Mezeli Yeşili */
+            --accent: #c62828;  /* Mezeli Kırmızısı */
+            --wood-dark: #261710;
+            --wood-mid: #3b2419;
+            --card-bg: rgba(255, 253, 250, 0.96);
+            --text: #1f2421;
+            --text-muted: #555e58;
+            --badge-bg: #e8f5e9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Panolardaki Koyu Rustik Ahşap Arka Plan Teması */
+        body {
+            background-color: var(--wood-dark);
+            background-image: 
+                linear-gradient(rgba(28, 16, 10, 0.84), rgba(28, 16, 10, 0.88)),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 18px),
+                url('arkaplan.jpg'); /* GitHub'a arkaplan.jpg yüklersen otomatik görünür */
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: var(--text);
+            padding-bottom: 35px;
+        }
+
+        /* Üst Başlık Alanı */
+        header {
+            background: linear-gradient(135deg, rgba(27, 94, 32, 0.95), rgba(46, 125, 50, 0.95));
+            color: white;
+            text-align: center;
+            padding: 26px 15px 34px;
+            border-bottom: 4px solid var(--accent);
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        header h1 {
+            font-size: 1.95rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header h1 span {
+            color: #ffcdd2;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: block;
+            letter-spacing: 2.5px;
+        }
+
+        header p {
+            font-size: 0.92rem;
+            font-style: italic;
+            opacity: 0.95;
+            margin-top: 5px;
+        }
+
+        /* Arama Çubuğu */
+        .search-box {
+            max-width: 600px;
+            margin: -20px auto 15px;
+            padding: 0 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        /* Kategori Butonları */
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 5px 15px 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--wood-dark);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .cat-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: #ff8a80;
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.5);
+        }
+
+        /* Menü Konteyneri */
+        .menu-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .category-title {
+            font-size: 1.22rem;
+            font-weight: 800;
+            margin: 24px 0 12px;
+            padding: 6px 12px;
+            border-left: 4px solid var(--accent);
+            background: rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            border-radius: 0 8px 8px 0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* Kategori Tanıtım Görsel Alanı (Fotoğraf yüklendiğinde görünür) */
+        .category-banner-img {
+            width: 100%;
+            max-height: 170px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            border: 2px solid rgba(255,255,255,0.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+            display: block;
+        }
+
+        /* Bilgi Bannerı */
+        .info-banner {
+            background: #fff8e1;
+            border: 1px dashed #f57c00;
+            color: #bf360c;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Menü Kartı */
+        .menu-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item.featured {
+            border-left: 4px solid var(--primary);
+        }
+
+        .item-info {
+            padding-right: 12px;
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 800;
+            font-size: 1.02rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            color: #1a1a1a;
+        }
+
+        .gram-badge {
+            background: var(--badge-bg);
+            color: var(--primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .promo-badge {
+            background: #ffebee;
+            color: var(--accent);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .item-desc {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            line-height: 1.38;
+        }
+
+        .item-price {
+            font-weight: 800;
+            font-size: 1.12rem;
+            color: var(--accent);
+            white-space: nowrap;
+            background: #ffebee;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Gramajlı Meze Tablosu Kartı */
+        .meze-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .meze-card-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .meze-card-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .gram-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .gram-box {
+            background: #f4f6f4;
+            border: 1px solid #e0e4e0;
+            border-radius: 8px;
+            padding: 7px 6px;
+            text-align: center;
+        }
+
+        .gram-box .gr {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .gram-box .pr {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        /* Alt Bilgi & İletişim */
+        footer {
+            max-width: 600px;
+            margin: 30px auto 0;
+            padding: 20px 15px;
+            text-align: center;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer strong {
+            color: var(--text);
+            display: block;
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+        }
+
+        footer a {
+            display: inline-block;
+            margin-top: 10px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 9px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .platforms {
+            margin-top: 14px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MEZELİ <span>ÇİĞKÖFTE</span></h1>
+        <p>"Lezzeti Dillerde"</p>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Menü, dürüm, porsiyon, meze veya içecek ara..." onkeyup="filterMenu()">
+    </div>
+
+    <!-- KATEGORİ SEKMELERİ -->
+    <div class="categories">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">Tümü</button>
+        <button class="cat-btn" onclick="filterCategory('kampanya', this)">Özel Menüler</button>
+        <button class="cat-btn" onclick="filterCategory('durum', this)">Dürümler</button>
+        <button class="cat-btn" onclick="filterCategory('mezeli-durum', this)">Mezeli Dürümler</button>
+        <button class="cat-btn" onclick="filterCategory('porsiyon', this)">Porsiyonlar</button>
+        <button class="cat-btn" onclick="filterCategory('meze', this)">Mezeler & Sarma</button>
+        <button class="cat-btn" onclick="filterCategory('icecek', this)">İçecek & Ekstra</button>
+    </div>
+
+    <div class="menu-container" id="menuList">
+
+        <!-- KATEGORİ 0: GERÇEK MALİYETE GÖRE DÜZENLENMİŞ ÖZEL MENÜLER -->
+        <div class="menu-section" data-category="kampanya">
+            <h2 class="category-title">Avantajlı & Özel Menüler</h2>
+
+            <!-- Tekli: Klasik Dürüm (100) + Küçük Ayran (30) = 130 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Klasik Menü <span class="promo-badge">EKONOMİK</span></div>
+                    <div class="item-desc">Klasik Çiğköfte Dürüm (100 gr) + Küçük Ayran</div>
+                </div>
+                <div class="item-price">125 ₺</div>
+            </div>
+
+            <!-- Tekli: Süper Dürüm (125) + Büyük Ayran (40) = 165 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Süper Ayran Menü</div>
+                    <div class="item-desc">Süper Dürüm (125 gr) + Büyük Ayran</div>
+                </div>
+                <div class="item-price">160 ₺</div>
+            </div>
+
+            <!-- Tekli: Klasik Dürüm (100) + Meze (40) + Büyük Ayran (40) veya Şalgam (45) = 180-185 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Mezeli Dürüm Menü <span class="promo-badge">FAVORİ</span></div>
+                    <div class="item-desc">Seçeceğiniz Mezeli Klasik Dürüm (100 gr) + Büyük Ayran veya Şalgam (330 ml)</div>
+                </div>
+                <div class="item-price">180 ₺</div>
+            </div>
+
+            <!-- Tekli: Mega Dürüm (150) + Kutu İçecek (75) = 225 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Mega Kutu Menü</div>
+                    <div class="item-desc">Mega Dürüm (150 gr) + Kutu İçecek (330 ml)</div>
+                </div>
+                <div class="item-price">220 ₺</div>
+            </div>
+
+            <!-- Tekli: 3x100gr Meze (180-210) + 2 Lavaş (20) + Büyük Ayran (40) = 240-270 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">3 Çeşit Meze Tabağı Menü <span class="gram-badge">300 GR</span></div>
+                    <div class="item-desc">Seçeceğiniz 3 çeşit meze (Toplam 300 gr: Haydari, Atom, Havuç Tarator, Rus Salatası, Kısır) + 2 Adet Lavaş + Büyük Ayran</div>
+                </div>
+                <div class="item-price">235 ₺</div>
+            </div>
+
+            <!-- Tekli: Tek Porsiyon (210) + 150gr Meze (90) + 1 İçli Köfte (75) + Büyük Ayran (40) = 415 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Gurme Porsiyon & Meze Menüsü</div>
+                    <div class="item-desc">Tek Porsiyon Çiğköfte (300 gr) + 150 gr Seçmeli Meze + 1 Adet İçli Köfte + Büyük Ayran</div>
+                </div>
+                <div class="item-price">405 ₺</div>
+            </div>
+
+            <!-- Tekli: Duble Porsiyon (350) + 200gr Meze (120) + 2 İçli Köfte (150) + 1 Lt İçecek (100) = 720 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">2 Kişilik Duble Ziyafet Menüsü</div>
+                    <div class="item-desc">Duble Porsiyon Çiğköfte (600 gr) + 200 gr Seçmeli Meze + 2 Adet İçli Köfte + 1 Litre İçecek veya Şalgam</div>
+                </div>
+                <div class="item-price">700 ₺</div>
+            </div>
+
+            <!-- Tekli: Aile Boyu (520) + 300gr Meze (180) + 4 İçli Köfte (300) + 1 Lt İçecek (100) = 1.100 TL -->
+            <div class="menu-item featured">
+                <div class="item-info">
+                    <div class="item-name">Aile Boyu Ziyafet Menüsü <span class="promo-badge">4 KİŞİLİK</span></div>
+                    <div class="item-desc">Aile Boyu Çiğköfte (1000 gr) + 300 gr Meze Tabağı + 4 Adet İçli Köfte + 1 Litre İçecek</div>
+                </div>
+                <div class="item-price">1.070 ₺</div>
+            </div>
+        </div>
+
+        <!-- KATEGORİ 1: DÜRÜMLER -->
+        <div class="menu-section" data-category="durum">
+            <h2 class="category-title">Çiğköfte Dürümler</h2>
+            <!-- GitHub'a durum.jpg eklersen bu görsel otomatik görünür -->
+            <img src="durum.jpg" alt="Çiğköfte Dürüm" class="category-banner-img" onerror="this.style.display='none'">
+            
+            <div class="info-banner">
+                ✨ Dilediğiniz dürümü <strong>+40 ₺</strong> farkla <strong>Mezeli Dürüm</strong> (Atom, Haydari, Havuç Tarator, Patlıcan Tarator, Mantarlı Yoğurt, Rus Salatası veya Semizotlu) olarak tercih edebilirsiniz!
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Klasik Dürüm <span class="gram-badge">100 GR</span></div>
+                    <div class="item-desc">Taze lavaş, göbek marul, nane, maydanoz, limon ve özel soslar.</div>
+                </div>
+                <div class="item-price">100 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Süper Dürüm <span class="gram-badge">125 GR</span></div>
+                    <div class="item-desc">125 gr çiğköfte, bol yeşillik, turşu, limon ve sos eşliğinde.</div>
+                </div>
+                <div class="item-price">125 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Mega Dürüm <span class="gram-badge">150 GR</span></div>
+                    <div class="item-desc">150 gr çiğköfte, çift lavaş seçeneği, taze yeşillik ve soslar.</div>
+                </div>
+                <div class="item-price">150 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Ultra Mega Dürüm <span class="gram-badge">180 GR</span></div>
+                    <div class="item-desc">Doyurucu 180 gr çiğköfte, bol yeşillik ve özel soslar.</div>
+                </div>
+                <div class="item-price">175 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Cipsli Dürüm <span class="gram-badge">100 GR</span></div>
+                    <div class="item-desc">Çıtır Doritos cips parçacıkları, 100 gr çiğköfte, yeşillik ve soslar.</div>
+                </div>
+                <div class="item-price">150 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Acı Sever Dürüm</div>
+                    <div class="item-desc">Özel acı sos, jalapeno biber, çiğköfte ve taze yeşillikler.</div>
+                </div>
+                <div class="item-price">150 ₺</div>
+            </div>
+        </div>
+
+        <!-- KATEGORİ 2: MEZELİ DÜRÜMLER -->
+        <div class="menu-section" data-category="mezeli-durum">
+            <h2 class="category-title">Mezeli Özel Dürümler</h2>
+            <div class="info-banner">
+                🌯 Seçtiğiniz dürüm gramajının üzerine <strong>+40 ₺</strong> eklenerek hazırlanır (Örn: Klasik Mezeli Dürüm 140 ₺ • Süper Mezeli Dürüm 165 ₺).
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Atomlu Dürüm</div>
+                    <div class="item-desc">Közlenmiş acı biberli süzme yoğurt mezesi ve çiğköfte uyumu.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Haydarili Dürüm</div>
+                    <div class="item-desc">Naneli, sarımsaklı özel süzme yoğurtlu haydari ile hazırlanır.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Havuç Taratorlu Dürüm</div>
+                    <div class="item-desc">Zeytinyağında sotelenmiş havuç ve süzme yoğurtlu tarator.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Patlıcan Taratorlu Dürüm</div>
+                    <div class="item-desc">Köz patlıcanlı enfes tarator mezesi ve çiğköfte.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Mantarlı Yoğurtlu Dürüm</div>
+                    <div class="item-desc">Özel soslu sote mantar ve yoğurt mezesi eşliğinde.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Rus Salatalı Dürüm</div>
+                    <div class="item-desc">Klasik garnitürlü Rus salatası ve çiğköfte lezzeti.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Semizotlu Dürüm</div>
+                    <div class="item-desc">Taze semizotu ve süzme yoğurtlu ferah meze ile.</div>
+                </div>
+                <div class="item-price">+40 ₺</div>
+            </div>
+        </div>
+
+        <!-- KATEGORİ 3: PORSİYONLAR -->
+        <div class="menu-section" data-category="porsiyon">
+            <h2 class="category-title">Çiğköfte Porsiyonlar</h2>
+            <!-- GitHub'a porsiyon.jpg eklersen bu görsel otomatik görünür -->
+            <img src="porsiyon.jpg" alt="Çiğköfte Porsiyon" class="category-banner-img" onerror="this.style.display='none'">
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Tek Porsiyon <span class="gram-badge">300 GR</span></div>
+                    <div class="item-desc">Lavaş, göbek marul, yeşillik, turşu, limon ve soslar ile.</div>
+                </div>
+                <div class="item-price">210 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Duble Porsiyon <span class="gram-badge">600 GR</span></div>
+                    <div class="item-desc">Bol lavaş, zengin yeşillik tabağı, turşu, limon ve soslar.</div>
+                </div>
+                <div class="item-price">350 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Süper Porsiyon <span class="gram-badge">800 GR</span></div>
+                    <div class="item-desc">Lavaş, büyük boy yeşillik seti, turşu, limon ve soslar.</div>
+                </div>
+                <div class="item-price">480 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Aile Boyu <span class="gram-badge">1000 GR</span></div>
+                    <div class="item-desc">1 Kg çiğköfte, tam takım lavaş, yeşillik, turşu ve soslar.</div>
+                </div>
+                <div class="item-price">520 ₺</div>
+            </div>
+        </div>
+
+        <!-- KATEGORİ 4: MEZELER & EKSTRALAR -->
+        <div class="menu-section" data-category="meze">
+            <h2 class="category-title">Mezeler & Yaprak Sarma</h2>
+            <!-- GitHub'a meze.jpg eklersen bu görsel otomatik görünür -->
+            <img src="meze.jpg" alt="Mezeler" class="category-banner-img" onerror="this.style.display='none'">
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">İçli Köfte <span class="gram-badge">1 Adet</span></div>
+                    <div class="item-desc">Limon ve yeşillik eşliğinde. (2 Adet: 150 ₺ • 3 Adet: 225 ₺ • 4 Adet: 300 ₺ • 5 Adet: 375 ₺)</div>
+                </div>
+                <div class="item-price">75 ₺</div>
+            </div>
+
+            <!-- Yaprak Sarma Gramaj Tablosu -->
+            <div class="meze-card">
+                <div class="meze-card-title">Zeytinyağlı Yaprak Sarma</div>
+                <div class="meze-card-sub">El sarması özel yaprak sarma, limon dilimleri ile (1 Kg: 900 ₺)</div>
+                <div class="gram-grid">
+                    <div class="gram-box"><span class="gr">50 gr</span><span class="pr">45 ₺</span></div>
+                    <div class="gram-box"><span class="gr">100 gr</span><span class="pr">90 ₺</span></div>
+                    <div class="gram-box"><span class="gr">200 gr</span><span class="pr">180 ₺</span></div>
+                    <div class="gram-box"><span class="gr">300 gr</span><span class="pr">270 ₺</span></div>
+                    <div class="gram-box"><span class="gr">400 gr</span><span class="pr">360 ₺</span></div>
+                    <div class="gram-box"><span class="gr">500 gr</span><span class="pr">450 ₺</span></div>
+                    <div class="gram-box"><span class="gr">600 gr</span><span class="pr">540 ₺</span></div>
+                    <div class="gram-box"><span class="gr">700 gr</span><span class="pr">630 ₺</span></div>
+                    <div class="gram-box"><span class="gr">800 gr</span><span class="pr">720 ₺</span></div>
+                    <div class="gram-box"><span class="gr">900 gr</span><span class="pr">810 ₺</span></div>
+                    <div class="gram-box"><span class="gr">1000 gr</span><span class="pr">900 ₺</span></div>
+                </div>
+            </div>
+
+            <!-- Grup 1 Mezeler -->
+            <div class="meze-card">
+                <div class="meze-card-title">Haydari • Atom • Havuç Tarator • Rus Salatası</div>
+                <div class="meze-card-sub">Dilediğiniz gramajda taze günlük mezeler (1 Kg: 600 ₺)</div>
+                <div class="gram-grid">
+                    <div class="gram-box"><span class="gr">50 gr</span><span class="pr">30 ₺</span></div>
+                    <div class="gram-box"><span class="gr">100 gr</span><span class="pr">60 ₺</span></div>
+                    <div class="gram-box"><span class="gr">200 gr</span><span class="pr">120 ₺</span></div>
+                    <div class="gram-box"><span class="gr">300 gr</span><span class="pr">180 ₺</span></div>
+                    <div class="gram-box"><span class="gr">400 gr</span><span class="pr">240 ₺</span></div>
+                    <div class="gram-box"><span class="gr">500 gr</span><span class="pr">300 ₺</span></div>
+                    <div class="gram-box"><span class="gr">600 gr</span><span class="pr">360 ₺</span></div>
+                    <div class="gram-box"><span class="gr">700 gr</span><span class="pr">420 ₺</span></div>
+                    <div class="gram-box"><span class="gr">800 gr</span><span class="pr">480 ₺</span></div>
+                    <div class="gram-box"><span class="gr">900 gr</span><span class="pr">540 ₺</span></div>
+                    <div class="gram-box"><span class="gr">1000 gr</span><span class="pr">600 ₺</span></div>
+                </div>
+            </div>
+
+            <!-- Grup 2 Mezeler -->
+            <div class="meze-card">
+                <div class="meze-card-title">Patlıcan Tarator • Mantarlı Yoğurt</div>
+                <div class="meze-card-sub">Özel spesiyal mezelerimiz (1 Kg: 700 ₺)</div>
+                <div class="gram-grid">
+                    <div class="gram-box"><span class="gr">50 gr</span><span class="pr">35 ₺</span></div>
+                    <div class="gram-box"><span class="gr">100 gr</span><span class="pr">70 ₺</span></div>
+                    <div class="gram-box"><span class="gr">200 gr</span><span class="pr">140 ₺</span></div>
+                    <div class="gram-box"><span class="gr">300 gr</span><span class="pr">210 ₺</span></div>
+                    <div class="gram-box"><span class="gr">400 gr</span><span class="pr">280 ₺</span></div>
+                    <div class="gram-box"><span class="gr">500 gr</span><span class="pr">350 ₺</span></div>
+                    <div class="gram-box"><span class="gr">600 gr</span><span class="pr">420 ₺</span></div>
+                    <div class="gram-box"><span class="gr">700 gr</span><span class="pr">490 ₺</span></div>
+                    <div class="gram-box"><span class="gr">800 gr</span><span class="pr">560 ₺</span></div>
+                    <div class="gram-box"><span class="gr">900 gr</span><span class="pr">630 ₺</span></div>
+                    <div class="gram-box"><span class="gr">1000 gr</span><span class="pr">700 ₺</span></div>
+                </div>
+            </div>
+
+            <!-- Grup 3 Kısır -->
+            <div class="meze-card">
+                <div class="meze-card-title">Ev Yapımı Kısır</div>
+                <div class="meze-card-sub">Bol yeşillikli, nar ekşili taze kısır (1 Kg: 450 ₺)</div>
+                <div class="gram-grid">
+                    <div class="gram-box"><span class="gr">50 gr</span><span class="pr">22,50 ₺</span></div>
+                    <div class="gram-box"><span class="gr">100 gr</span><span class="pr">45 ₺</span></div>
+                    <div class="gram-box"><span class="gr">200 gr</span><span class="pr">90 ₺</span></div>
+                    <div class="gram-box"><span class="gr">300 gr</span><span class="pr">135 ₺</span></div>
+                    <div class="gram-box"><span class="gr">400 gr</span><span class="pr">180 ₺</span></div>
+                    <div class="gram-box"><span class="gr">500 gr</span><span class="pr">225 ₺</span></div>
+                    <div class="gram-box"><span class="gr">600 gr</span><span class="pr">270 ₺</span></div>
+                    <div class="gram-box"><span class="gr">700 gr</span><span class="pr">315 ₺</span></div>
+                    <div class="gram-box"><span class="gr">800 gr</span><span class="pr">360 ₺</span></div>
+                    <div class="gram-box"><span class="gr">900 gr</span><span class="pr">405 ₺</span></div>
+                    <div class="gram-box"><span class="gr">1000 gr</span><span class="pr">450 ₺</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KATEGORİ 5: İÇECEKLER & EKSTRALAR -->
+        <div class="menu-section" data-category="icecek">
+            <h2 class="category-title">İçecekler & Ekstralar</h2>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Ekstra Lavaş <span class="gram-badge">1 Adet</span></div>
+                    <div class="item-desc">Taze günlük çiğköfte lavaşı.</div>
+                </div>
+                <div class="item-price">10 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Küçük Ayran</div>
+                    <div class="item-desc">Soğuk kapalı ayran.</div>
+                </div>
+                <div class="item-price">30 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Büyük Ayran</div>
+                    <div class="item-desc">Büyük boy soğuk ayran.</div>
+                </div>
+                <div class="item-price">40 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Şalgam Suyu <span class="gram-badge">330 ML</span></div>
+                    <div class="item-desc">Acılı / Acısız seçenekleriyle.</div>
+                </div>
+                <div class="item-price">45 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Litrelik Şalgam <span class="gram-badge">1 LT</span></div>
+                    <div class="item-desc">Acılı / Acısız aile boyu şişe.</div>
+                </div>
+                <div class="item-price">80 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Kutu İçecek <span class="gram-badge">330 ML</span></div>
+                    <div class="item-desc">Kola, Fanta, Sprite, Ice Tea çeşitleri.</div>
+                </div>
+                <div class="item-price">75 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Litrelik İçecek <span class="gram-badge">1 LT</span></div>
+                    <div class="item-desc">Kola, Fanta, Sprite çeşitleri.</div>
+                </div>
+                <div class="item-price">100 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Soda</div>
+                    <div class="item-desc">Sade maden suyu (200 ml cam şişe).</div>
+                </div>
+                <div class="item-price">15 ₺</div>
+            </div>
+
+            <div class="menu-item">
+                <div class="item-info">
+                    <div class="item-name">Su <span class="gram-badge">500 ML</span></div>
+                    <div class="item-desc">Pet şişe su.</div>
+                </div>
+                <div class="item-price">15 ₺</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <strong>MEZELİ ÇİĞKÖFTE • ÖVEÇLER</strong>
+        Aşağı Öveçler Mah. Kabil Cad. 18/B Çankaya / Ankara
+        <br>
+        <a href="tel:05470304040">📞 Sipariş Hattı: 0547 030 40 40</a>
+        <div class="platforms">
+            Trendyol Yemek • Yemeksepeti • Migros Yemek • GetirYemek
+        </div>
+    </footer>
+
+    <script>
+        function filterCategory(category, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(sec => {
+                if (category === 'all' || sec.getAttribute('data-category') === category) {
+                    sec.style.display = 'block';
+                } else {
+                    sec.style.display = 'none';
+                }
+            });
+        }
+
+        function filterMenu() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.menu-item');
+            const mezeCards = document.querySelectorAll('.meze-card');
+            
+            document.querySelectorAll('.menu-section').forEach(sec => sec.style.display = 'block');
+
+            items.forEach(item => {
+                const name = item.querySelector('.item-name').innerText.toLowerCase();
+                const desc = item.querySelector('.item-desc').innerText.toLowerCase();
+                item.style.display = (name.includes(input) || desc.includes(input)) ? 'flex' : 'none';
+            });
+
+            mezeCards.forEach(card => {
+                const title = card.querySelector('.meze-card-title').innerText.toLowerCase();
+                card.style.display = title.includes(input) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
